@@ -1,0 +1,154 @@
+name: Deploy Kitty Runner Privacy Policy & app-ads.txt (GitHub Pages)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Prepare Website Folder (_site)
+        run: |
+          mkdir -p _site
+          touch _site/.nojekyll
+
+      - name: Create Privacy Policy Page (index.html & privacy.html)
+        run: |
+          cat << 'PRIVACY_EOF' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Kitty Runner - Privacy Policy</title>
+            <style>
+              * { box-sizing: border-box; }
+              body {
+                margin: 0;
+                padding: 24px 16px;
+                font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+                background: #f0f6ff;
+                color: #1e293b;
+                line-height: 1.65;
+              }
+              .card {
+                max-width: 760px;
+                margin: 0 auto;
+                background: #ffffff;
+                border-radius: 18px;
+                padding: 28px 24px;
+                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+                border: 1px solid #dbeafe;
+              }
+              h1 {
+                margin-top: 0;
+                color: #1d4ed8;
+                font-size: 28px;
+              }
+              h2 {
+                color: #0f172a;
+                font-size: 18px;
+                margin-top: 24px;
+                border-bottom: 2px solid #e2e8f0;
+                padding-bottom: 6px;
+              }
+              .meta {
+                background: #eff6ff;
+                border-left: 4px solid #2563eb;
+                padding: 12px 14px;
+                border-radius: 8px;
+                font-size: 14px;
+                margin-bottom: 20px;
+              }
+              ul { padding-left: 20px; }
+              a { color: #2563eb; }
+              .footer {
+                margin-top: 30px;
+                font-size: 13px;
+                color: #64748b;
+                text-align: center;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>Privacy Policy — Kitty Runner</h1>
+              <div class="meta">
+                <strong>App Name:</strong> Kitty Runner<br />
+                <strong>Package Name:</strong> com.ishan.kittyrunner<br />
+                <strong>Platform:</strong> Android (Xiaomi GetApps)<br />
+                <strong>Effective Date:</strong> December 19, 2026
+              </div>
+
+              <p>This Privacy Policy explains how <strong>Kitty Runner</strong> handles user information. We are committed to protecting the privacy of all players, especially children and families.</p>
+
+              <h2>1. Information We Do Not Collect</h2>
+              <p>Kitty Runner does <strong>not</strong> require account registration and does <strong>not</strong> collect, store, or sell personally identifiable information such as your name, home address, phone number, email address, contacts, photos, or precise GPS location.</p>
+
+              <h2>2. Local Game Data</h2>
+              <p>Your game progress—such as collected coins, high scores, current level, unlocked cat characters, outfits, and sound/music settings—is stored locally on your own device only. Uninstalling the app removes this local data.</p>
+
+              <h2>3. Advertising (Google AdMob)</h2>
+              <p>Kitty Runner is a free game supported by third-party advertisements served through <strong>Google AdMob</strong> (Banner, Interstitial, and Rewarded Ads).</p>
+              <ul>
+                <li>AdMob is configured with <strong>Child-Directed Treatment</strong> and <strong>G-rated (General Audience)</strong> ad content filters to show family-safe ads suitable for players aged 6 and above.</li>
+                <li>Google AdMob may automatically collect limited non-personal device information (such as Advertising ID, device model, and general ad interaction data) strictly to serve and measure ads in compliance with applicable privacy laws.</li>
+                <li>You can review Google's privacy practices at: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a></li>
+              </ul>
+
+              <h2>4. Children's Privacy</h2>
+              <p>Kitty Runner is designed for general audiences including children aged 6 to 15. We do not knowingly collect personal information from children. If you are a parent or guardian and believe any personal information has been collected inadvertently, please contact us so we can address it immediately.</p>
+
+              <h2>5. Third-Party Services</h2>
+              <p>The app uses the following third-party service which has its own Privacy Policy:</p>
+              <ul>
+                <li>Google AdMob (<a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener">AdMob &amp; Google Policies</a>)</li>
+              </ul>
+
+              <h2>6. Changes to This Privacy Policy</h2>
+              <p>We may update this Privacy Policy from time to time. Any updates will be posted on this page with an updated effective date.</p>
+
+              <h2>7. Contact Us</h2>
+              <p>If you have any questions or concerns about this Privacy Policy, you may reach out through the developer contact details listed on the Xiaomi GetApps store page for <strong>Kitty Runner</strong>.</p>
+
+              <div class="footer">&copy; 2026 Kitty Runner Studio. All rights reserved.</div>
+            </div>
+          </body>
+          </html>
+          PRIVACY_EOF
+          cp _site/index.html _site/privacy.html
+
+      - name: Create AdMob Verification File (app-ads.txt)
+        run: |
+          cat << 'ADS_EOF' > _site/app-ads.txt
+          google.com, pub-8118548402868484, DIRECT, f08c47fec0942fa0
+          ADS_EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
